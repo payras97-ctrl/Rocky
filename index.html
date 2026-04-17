@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.A.R.V.I.S. Core Interface</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+        :root {
+            --core-color: #00e6ff;
+            --core-glow: rgba(0, 230, 255, 0.6);
+            --bg-color: #020205;
+            --text-color: #bffffa;
+            --error-color: #ff3366;
+            --panel-bg: rgba(0, 50, 70, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Rajdhani', sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-image: 
+                radial-gradient(circle at center, rgba(0, 230, 255, 0.05) 0%, transparent 60%),
+                linear-gradient(0deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 80%, rgba(0,0,0,1) 100%);
+        }
+
+        /* ===== TOP BAR ===== */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            z-index: 10;
+            text-transform: uppercase;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px var(--core-color);
+        }
+
+        .lang-select {
+            background: transparent;
+            border: 1px solid var(--core-glow);
+            color: var(--core-color);
+            padding: 5px 10px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+
+        .lang-select option {
+            background: #000;
+        }
+
+        /* ===== CENTRAL CORE (UI REDESIGN) ===== */
+        .core-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .arc-reactor {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 50px var(--core-glow), inset 0 0 50px var(--core-glow);
+            transition: all 0.5s ease;
+        }
+
+        .ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid transparent;
+        }
+
+        .ring-1 {
+            width: 230px; height: 230px;
+            border-top: 2px solid var(--core-color);
+            border-bottom: 2px solid var(--core-color);
+            animation: spin 8s linear infinite;
+        }
+
+        .ring-2 {
+            width: 200px; height: 200px;
+            border-left: 2px solid var(--core-color);
+            border-right: 2px solid var(--core-color);
+            animation: spin-reverse 5s linear infinite;
+        }
+        
+        .ring-3 {
+            width: 170px; height: 170px;
+            border: 1px dashed var(--core-color);
+            animation: spin 15s linear infinite;
+        }
+
+        .core {
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle, #fff 0%, var(--core-color) 40%, transparent 70%);
+            border-radius: 50%;
+            box-shadow: 0 0 80px 20px var(--core-color);
+            animation: pulse-core 4s infinite alternate;
+        }
+
+        /* STATES */
+        .listening .arc-reactor {
+            transform: scale(1.1);
+            box-shadow: 0 0 100px var(--core-glow), inset 0 0 80px var(--core-glow);
+        }
+        .listening .core {
+            animation: listen-pulse 0.5s infinite alternate;
+        }
+
+        .processing .ring {
+            animation-duration: 1s;
+        }
+
+        .error .arc-reactor {
+            box-shadow: 0 0 50px rgba(255, 51, 102, 0.6), inset 0 0 50px rgba(255, 51, 102, 0.6);
+        }
+        .error .ring-1, .error .ring-2, .error .ring-3 {
+            border-color: var(--error-color);
+        }
+        .error .core {
+            background: radial-gradient(circle, #fff 0%, var(--error-color) 40%, transparent 70%);
+            box-shadow: 0 0 80px 20px var(--error-color);
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes spin-reverse { 100% { transform: rotate(-360deg); } }
+        @keyframes pulse-core { 0% { opacity: 0.8; transform: scale(0.95); } 100% { opacity: 1; transform: scale(1.05); } }
+        @keyframes listen-pulse { 0% { opacity: 0.7; transform: scale(0.9); } 100% { opacity: 1; transform: scale(1.1); } }
+
+        /* ===== ACTIVE SUBTITLE / OUTPUT ===== */
+        .output-text {
+            margin-top: 3rem;
+            font-size: 1.5rem;
+            text-align: center;
+            max-width: 80%;
+            min-height: 3rem;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px rgba(0, 230, 255, 0.5);
+            transition: opacity 0.3s;
+        }
+
+        .status-badge {
+            margin-top: 1rem;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            padding: 5px 15px;
+            border: 1px solid var(--core-glow);
+            border-radius: 20px;
+            background: rgba(0, 230, 255, 0.1);
+            letter-spacing: 2px;
+        }
+
+        /* ===== BOTTOM INPUT AREA ===== */
+        .control-panel {
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            z-index: 10;
+        }
+
+        .input-box {
+            display: flex;
+            background: var(--panel-bg);
+            border: 1px solid var(--core-glow);
+            border-radius: 30px;
+            padding: 5px 20px;
+            width: 100%;
+            max-width: 600px;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 20px rgba(0, 230, 255, 0.1) inset;
+        }
+
+        input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 1.2rem;
+            padding: 10px 0;
+            outline: none;
+        }
+        
+        input::placeholder {
+            color: rgba(0, 230, 255, 0.3);
+        }
+
+        button {
+            background: transparent;
+            border: none;
+            color: var(--core-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 10px;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        button:hover {
+            color: #fff;
+            transform: scale(1.1);
+            text-shadow: 0 0 15px var(--core-color);
+        }
+
+        /* Float Chat Log Background */
+        .chat-log {
+            position: absolute;
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 800px;
+            max-height: 200px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 20px;
+            mask-image: linear-gradient(to top, black 40%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to top, black 40%, transparent 100%);
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .chat-log::-webkit-scrollbar { display: none; }
+
+        .log-msg {
+            font-size: 1rem;
+            font-weight: 500;
+            width: 100%;
+        }
+        .log-user { color: #fff; text-align: right; opacity: 0.7;}
+        .log-ai { color: var(--core-color); text-align: left;}
+        .log-error { color: var(--error-color); text-align: center; font-weight: bold;}
+
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div>SYS: ONLINE</div>
+        <select id="langSelect" class="lang-select">
+            <option value="bn-IN">বাংলা (Bengali)</option>
+            <option value="en-US">English</option>
+        </select>
+    </div>
+
+    <div class="chat-log" id="chatLog"></div>
+
+    <div class="core-container">
+        <div class="arc-reactor" id="reactor">
+            <div class="ring ring-1"></div>
+            <div class="ring ring-2"></div>
+            <div class="ring ring-3"></div>
+            <div class="core"></div>
+        </div>
+
+        <div class="status-badge" id="statusBadge">AWAITING INPUT</div>
+        <div class="output-text" id="outputText">হ্যালো! আমি J.A.R.V.I.S., কীভাবে সাহায্য করতে পারি?</div>
+    </div>
+
+    <div class="control-panel">
+        <div class="input-box">
+            <button id="btnMic"><i class="fa-solid fa-microphone"></i></button>
+            <input type="text" id="textInput" placeholder="এখানে টাইপ করুন বা মাইকে বলুন..." autocomplete="off">
+            <button id="btnSend"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // CONFIGURATION
+        // ==========================================
+        const OPENAI_API_KEY = "edd68e16-6d51-4110-9254-5fd3262dbfa8"; 
+        const MODEL = "gpt-4o-mini";
+        
+        // ==========================================
+        // DOM ELEMENTS
+        // ==========================================
+        const reactor = document.getElementById('reactor');
+        const textInput = document.getElementById('textInput');
+        const btnSend = document.getElementById('btnSend');
+        const btnMic = document.getElementById('btnMic');
+        const outputText = document.getElementById('outputText');
+        const statusBadge = document.getElementById('statusBadge');
+        const langSelect = document.getElementById('langSelect');
+        const chatLog = document.getElementById('chatLog');
+
+        let conversation = [
+            { role: "system", content: "You are an advanced AI assistant named J.A.R.V.I.S. You respond directly, intelligently, and clearly. You perfectly understand English and Bengali. If the user asks in Bengali, you must reply purely in Bengali. Keep answers concise." }
+        ];
+
+        // UI State Handlers
+        function setState(state, message) {
+            reactor.className = 'arc-reactor'; // reset
+            if (state) reactor.classList.add(state);
+            if (message) statusBadge.innerText = message.toUpperCase();
+        }
+
+        function setMainText(text, isError = false) {
+            outputText.style.color = isError ? "var(--error-color)" : "var(--text-color)";
+            outputText.innerText = text;
+            
+            // Add to background log
+            const div = document.createElement('div');
+            div.className = `log-msg ${isError ? 'log-error' : 'log-ai'}`;
+            div.innerText = "J: " + text;
+            chatLog.appendChild(div);
+            chatLog.scrollTop = chatLog.scrollHeight;
+        }
+
+        function logUserText(text) {
+            const div = document.createElement('div');
+            div.className = 'log-msg log-user';
+            div.innerText = "U: " + text;
+            chatLog.appendChild(div);
+            chatLog.scrollTop = chatLog.scrollHeight;
+        }
+
+        // ==========================================
+        // SPEECH SYNTHESIS (TTS)
+        // ==========================================
+        const synth = window.speechSynthesis;
+        let jarvisVoice = null;
+
+        function initVoice() {
+            const voices = synth.getVoices();
+            const currentLang = langSelect.value;
+            jarvisVoice = null;
+            
+            if (currentLang === 'bn-IN') {
+                jarvisVoice = voices.find(v => v.lang.includes("bn") || v.name.toLowerCase().includes("bengali"));
+            }
+            if (!jarvisVoice) {
+                jarvisVoice = voices.find(v => v.name.includes("Google UK English Female") || v.name.includes("Samantha")) 
+                              || voices.find(v => v.lang.startsWith("en-"));
+            }
+        }
+
+        if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = initVoice;
+        else initVoice();
+        
+        langSelect.addEventListener('change', () => {
+            initVoice();
+            textInput.placeholder = langSelect.value === 'bn-IN' ? "এখানে টাইপ করুন বা মাইকে বলুন..." : "Type here or speak...";
+        });
+
+        function speak(text) {
+            if (synth.speaking) synth.cancel();
+            if (!text || text.trim() === '') return;
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            if (jarvisVoice) utterance.voice = jarvisVoice;
+            
+            utterance.pitch = 1.0;
+            utterance.rate = 1.05;
+            utterance.lang = langSelect.value;
+
+            utterance.onstart = () => setState(null, "SPEAKING");
+            utterance.onend = () => setState(null, "AWAITING INPUT");
+
+            synth.speak(utterance);
+        }
+
+        // ==========================================
+        // SPEECH RECOGNITION (STT) - FIXED CONFLICTS
+        // ==========================================
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null;
+        let isListening = false;
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            
+            recognition.onstart = () => {
+                isListening = true;
+                setState('listening', "LISTENING");
+                if (synth.speaking) synth.cancel();
+                outputText.innerText = "...";
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                textInput.value = transcript;
+                processInput(transcript);
+            };
+
+            recognition.onerror = (event) => {
+                console.error("Mic Error:", event.error);
+                isListening = false;
+                setState('error', "MIC ERROR: " + event.error.toUpperCase());
+                
+                if (event.error === 'not-allowed') {
+                    setMainText("মাইক্রোফোনের অনুমতি দেওয়া হয়নি (Microphone access denied).", true);
+                } else if (event.error === 'network') {
+                    setMainText("ভয়েস ডেটা প্রসেস করতে ইন্টারনেট সংযোগ প্রয়োজন। (Network error).", true);
+                }
+                setTimeout(() => setState(null, "AWAITING INPUT"), 3000);
+            };
+
+            recognition.onend = () => {
+                isListening = false;
+                if(statusBadge.innerText === "LISTENING") {
+                    setState(null, "AWAITING INPUT");
+                }
+            };
+        } else {
+            btnMic.style.opacity = 0.3;
+            btnMic.title = "Not supported in this browser";
+        }
+
+        btnMic.addEventListener('click', () => {
+            if (!recognition) {
+                setMainText("Browser does not support Speech Recognition.", true);
+                return;
+            }
+            if (isListening) {
+                recognition.stop();
+            } else {
+                recognition.lang = langSelect.value;
+                try {
+                    recognition.start();
+                } catch (e) {
+                    recognition.stop();
+                    setTimeout(() => recognition.start(), 100);
+                }
+            }
+        });
+
+        // ==========================================
+        // PRE-COMMANDS
+        // ==========================================
+        function checkForCommand(input) {
+            const low = input.toLowerCase().trim();
+            if (low.includes("সময়") || low.includes("time")) {
+                return new Date().toLocaleTimeString(langSelect.value, {hour: '2-digit', minute:'2-digit'});
+            }
+            if (low.includes("তারিখ") || low.includes("date")) {
+                return new Date().toLocaleDateString(langSelect.value, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            }
+            return null;
+        }
+
+        // ==========================================
+        // LOCALIZED ERROR MESSAGES
+        // ==========================================
+        const errorMessages = {
+            'en-US': {
+                'invalid_key': "The provided API key is invalid. Please check your configuration.",
+                'rate_limit': "Rate limit exceeded or out of credits. Please wait a moment or check your billing.",
+                'network': "Network error detected. Please check your internet connection.",
+                'timeout': "The request took too long to complete. Please try again.",
+                'invalid_request': "The system received an invalid request format.",
+                'server_error': "The OpenAI server is currently experiencing issues. Please try again later.",
+                'unknown': "An unknown system error occurred."
+            },
+            'bn-IN': {
+                'invalid_key': "আপনার দেওয়া এপিআই কী-টি সঠিক নয়। অনুগ্রহ করে যাচাই করুন।",
+                'rate_limit': "আপনার রিকোয়েস্ট লিমিট বা ক্রেডিট শেষ হয়ে গেছে। অনুগ্রহ করে কিছুক্ষণ অপেক্ষা করুন।",
+                'network': "ইন্টারনেট সংযোগ বিচ্ছিন্ন হয়ে গেছে। অনুগ্রহ করে ইন্টারনেট কানেকশন চেক করুন।",
+                'timeout': "সার্ভারে কানেক্ট করতে অনেক বেশি সময় লাগছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
+                'invalid_request': "সিস্টেমে একটি অবৈধ রিকোয়েস্ট পাঠানো হয়েছে।",
+                'server_error': "ওপেন এআই সার্ভারে এখন সমস্যা চলছে। অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
+                'unknown': "সিস্টেমে একটি অজানা ত্রুটি হয়েছে।"
+            }
+        };
+
+        // ==========================================
+        // OPENAI API CALL
+        // ==========================================
+        async function fetchAIResponse(userText) {
+            conversation.push({ role: "user", content: userText });
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 15000); 
+
+            try {
+                if (!navigator.onLine) {
+                    return { isError: true, errorCode: 'network' };
+                }
+
+                const response = await fetch("https://api.openai.com/v1/chat/completions", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${OPENAI_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: MODEL,
+                        messages: conversation,
+                        max_tokens: 200,
+                        temperature: 0.7
+                    }),
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+
+                if (!response.ok) {
+                    if (response.status === 401) return { isError: true, errorCode: 'invalid_key' };
+                    if (response.status === 429) return { isError: true, errorCode: 'rate_limit' };
+                    if (response.status === 400) return { isError: true, errorCode: 'invalid_request' };
+                    if (response.status >= 500) return { isError: true, errorCode: 'server_error' };
+                    
+                    let details = `HTTP ${response.status}`;
+                    try { const d = await response.json(); details = d.error?.message || details; } catch(e){}
+                    return { isError: true, errorCode: 'unknown', details };
+                }
+
+                const data = await response.json();
+                const aiResponse = data.choices[0].message.content;
+                
+                conversation.push({ role: "assistant", content: aiResponse });
+                if (conversation.length > 11) conversation = [conversation[0], ...conversation.slice(-10)];
+                
+                return { text: aiResponse, isError: false };
+            } catch (error) {
+                clearTimeout(timeoutId);
+                conversation.pop();
+                
+                if (error.name === 'AbortError') return { isError: true, errorCode: 'timeout' };
+                if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+                    return { isError: true, errorCode: 'network' };
+                }
+                return { isError: true, errorCode: 'unknown', details: error.message };
+            }
+        }
+
+        // ==========================================
+        // MAIN PROCESSING
+        // ==========================================
+        async function processInput(input) {
+            if (!input || input.trim() === '') return;
+            textInput.value = '';
+            logUserText(input);
+
+            // 1. Check local commands
+            const cmd = checkForCommand(input);
+            if (cmd) {
+                setMainText(cmd);
+                speak(cmd);
+                return;
+            }
+
+            // 2. Process via AI
+            setState('processing', "PROCESSING");
+            const minDelay = new Promise(r => setTimeout(r, 500));
+            const aiPromise = fetchAIResponse(input);
+            
+            const [, aiResult] = await Promise.all([minDelay, aiPromise]);
+            
+            if (aiResult.isError) {
+                setState('error', "SYSTEM ERROR");
+                const lang = langSelect.value;
+                const msgTemplate = errorMessages[lang][aiResult.errorCode] || errorMessages[lang]['unknown'];
+                
+                // Append detailed technical info for the text UI, but don't speak it.
+                const uiMessage = aiResult.details ? `${msgTemplate} (${aiResult.details})` : msgTemplate;
+                
+                setMainText(uiMessage, true);
+                speak(msgTemplate); // Speak only the clean, localized message natively
+            } else {
+                setState(null, "AWAITING INPUT");
+                setMainText(aiResult.text);
+                speak(aiResult.text);
+            }
+        }
+
+        btnSend.addEventListener('click', () => processInput(textInput.value));
+        textInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') processInput(textInput.value); });
+
+    </script>
+</body>
+</html>

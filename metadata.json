@@ -1,0 +1,8 @@
+{
+  "name": "J.A.R.V.I.S. Assistant",
+  "description": "A J.A.R.V.I.S-style futuristic AI assistant directly built into a single HTML file with voice capabilities.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": []
+}
